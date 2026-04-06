@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Logo } from '../shared/Logo';
 import './Preloader.css';
 
@@ -9,31 +9,35 @@ interface Props {
 export const Preloader: React.FC<Props> = ({ onComplete }) => {
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
+  const dismissed = useRef(false);
 
   useEffect(() => {
-    // Safety timeout: dismiss after 2.5s max
-    const timer = setTimeout(() => {
-      dismiss();
-    }, 2500);
+    // Lock scroll while loading
+    document.documentElement.classList.add('no-scroll');
 
-    // Try to dismiss earlier when fonts are loaded
+    const dismiss = () => {
+      if (dismissed.current) return;
+      dismissed.current = true;
+      setFading(true);
+      document.documentElement.classList.add('loaded');
+      document.documentElement.classList.remove('no-scroll');
+
+      setTimeout(() => {
+        setVisible(false);
+        onComplete();
+      }, 900);
+    };
+
+    // Dismiss when fonts loaded (with small delay for smoothness)
     document.fonts.ready.then(() => {
-      setTimeout(dismiss, 400);
+      setTimeout(dismiss, 600);
     });
 
+    // Safety timeout: always dismiss after 3s
+    const timer = setTimeout(dismiss, 3000);
+
     return () => clearTimeout(timer);
-  }, []);
-
-  const dismiss = () => {
-    if (fading) return;
-    setFading(true);
-    document.documentElement.classList.add('loaded');
-
-    setTimeout(() => {
-      setVisible(false);
-      onComplete();
-    }, 800);
-  };
+  }, [onComplete]);
 
   if (!visible) return null;
 
@@ -47,6 +51,7 @@ export const Preloader: React.FC<Props> = ({ onComplete }) => {
           Terminal<span>Deck</span>
         </div>
         <div className="preloader__cursor" />
+        <div className="preloader__loading">Loading...</div>
       </div>
     </div>
   );

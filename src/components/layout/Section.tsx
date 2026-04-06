@@ -9,6 +9,11 @@ interface Props {
   fullHeight?: boolean;
 }
 
+const themeBg = {
+  dark: '#0f0f1a',
+  light: '#f5f5f5',
+};
+
 export const Section: React.FC<Props> = ({ id, theme = 'dark', className = '', children, style, fullHeight }) => {
   return (
     <section
@@ -19,7 +24,8 @@ export const Section: React.FC<Props> = ({ id, theme = 'dark', className = '', c
         position: 'relative',
         padding: `var(--section-padding) 0`,
         overflow: 'hidden',
-        background: theme === 'light' ? 'var(--bg-primary)' : undefined,
+        background: themeBg[theme],
+        color: theme === 'light' ? '#1a1a2e' : '#e0e0e0',
         ...(fullHeight ? { minHeight: '100vh', display: 'flex', alignItems: 'center' } : {}),
         ...style,
       }}

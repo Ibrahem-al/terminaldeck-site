@@ -129,6 +129,23 @@ p {
   justify-content: center;
 }
 
+/* Every section gets an explicit background */
+section[data-theme="dark"] {
+  background: #0f0f1a;
+  color: #e0e0e0;
+}
+
+section[data-theme="light"] {
+  background: #f5f5f5;
+  color: #1a1a2e;
+}
+
+/* Ensure main fills page and sections don't collapse */
+main {
+  position: relative;
+  z-index: 1;
+}
+
 /* Selection */
 ::selection {
   background: var(--accent);

@@ -2,42 +2,33 @@
 
 /* ========================================
    DATA-ATTRIBUTE INITIAL STATES
-   Elements start hidden, GSAP reveals them
+   GSAP will override these on init.
+   We use visibility:hidden + opacity:0 so
+   GSAP's autoAlpha can control both.
    ======================================== */
 
 [data-fade],
 [data-fade="in"] {
+  visibility: hidden;
   opacity: 0;
 }
 
 [data-fade="up"] {
+  visibility: hidden;
   opacity: 0;
   transform: translateY(clamp(24px, 2.083vw, 40px));
 }
 
-[data-reveal-text] {
-  opacity: 0;
-}
-
-[data-reveal-text] .char {
-  overflow: clip;
-  transform: translateY(100%);
-  display: inline-block;
-}
-
-[data-reveal-text] .line {
-  transform: translateY(100%);
-}
-
-[data-reveal-text] .char-mask {
-  line-height: 1.15;
-}
+/* data-reveal-text: the PARENT element stays visible;
+   only the child .char spans are hidden (set by JS). */
 
 [data-stagger="fadein"] [data-item] {
+  visibility: hidden;
   opacity: 0;
 }
 
 [data-stagger="fadeup"] [data-item] {
+  visibility: hidden;
   opacity: 0;
   transform: translateY(clamp(24px, 2.083vw, 40px));
 }
@@ -58,21 +49,20 @@
 }
 
 /* ========================================
-   CSS FALLBACKS (when JS hasn't loaded)
+   CSS FALLBACK — only if JS never runs.
+   .gsap-ready is added by AnimationController
+   to signal JS took over. Without it, the
+   fallback fires after 3s so content is
+   never permanently invisible.
    ======================================== */
 
-.loaded [data-reveal-text],
-.loaded [data-fade] {
-  animation: 0.6s ease-out 0.3s forwards reveal-fallback;
+html.loaded:not(.gsap-ready) [data-fade],
+html.loaded:not(.gsap-ready) [data-reveal-text] {
+  animation: 1s ease-out 3s forwards reveal-fallback;
 }
 
-.loaded h1[data-reveal-text] {
-  animation: 0.4s ease-out 0.1s forwards reveal-fallback;
-}
-
-.loaded [data-reveal-text] .char,
-.loaded [data-reveal-text] .line {
-  animation: 0.6s ease-out 0.3s forwards reveal-char-fallback;
+html.loaded:not(.gsap-ready) [data-stagger] [data-item] {
+  animation: 1s ease-out 3.2s forwards reveal-fallback;
 }
 
 /* ========================================
@@ -123,6 +113,7 @@
   [data-stagger="fadein"] [data-item],
   [data-stagger="fadeup"] [data-item] {
     opacity: 1 !important;
+    visibility: visible !important;
     transform: none !important;
     animation: none !important;
   }
@@ -130,6 +121,7 @@
   [data-reveal-text] .char,
   [data-reveal-text] .line {
     transform: none !important;
+    opacity: 1 !important;
   }
 
   [data-scale],

@@ -10,6 +10,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function initAnimations(): gsap.Context {
   const ctx = gsap.context(() => {
+    // Signal that GSAP is handling animations (disables CSS fallback)
+    document.documentElement.classList.add('gsap-ready');
+
     // Fade animations
     document.querySelectorAll<HTMLElement>('[data-fade]').forEach(initFade);
 
